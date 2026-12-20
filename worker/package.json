@@ -1,0 +1,1 @@
+{"dependencies":{"@stellar/stellar-sdk":"^13.0.0","viem":"^2.0.0"},"devDependencies":{"tsx":"^4.0.0","typescript":"^5.0.0"},"name":"sentinel-worker","private":true,"scripts":{"start":"tsx src/index.ts","typecheck":"tsc --noEmit"},"type":"module","version":"0.1.0"}

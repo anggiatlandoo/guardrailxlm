@@ -1,5 +1,5 @@
 #![no_std]
-//! Stellar Sentinel policy contract.
+//! GuardRailXLM policy contract.
 //!
 //! A human admin sets the rules; an AI agent is only a restricted signer.
 //! Every cross-chain transfer must pass `authorize` on-chain first:

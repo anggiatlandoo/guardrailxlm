@@ -1,4 +1,4 @@
-# Stellar Sentinel — Guarded Cross-Chain Treasury Agent
+# GuardRailXLM — Guarded Cross-Chain Treasury Agent
 
 An AI agent manages a USDC treasury on Stellar, but it cannot drain the vault:
 a Soroban policy contract enforces a human-set spending cap and recipient

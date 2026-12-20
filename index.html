@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GuardRailXLM — The agent cannot drain the vault</title>
+<meta name="description" content="An AI agent manages a USDC treasury on Stellar, but a Soroban policy contract enforces the human-set cap and whitelist on-chain. Five verified CCTP cycles.">
+<style>
+:root{--bg:#0A0E18;--elev:rgba(17,24,39,.78);--border:rgba(148,163,184,.16);--strong:rgba(148,163,184,.3);--text:#F8FAFC;--muted:#A8B3C5;--cyan:#38BDF8;--gold:#D4AF37;--gold2:#F6D488;--green:#34D399;--red:#F87171;--nav:rgba(10,14,24,.72)}
+html[data-theme=light]{--bg:#F1F5F9;--elev:rgba(255,255,255,.9);--border:rgba(15,23,42,.12);--strong:rgba(15,23,42,.24);--text:#0F172A;--muted:#475569;--nav:rgba(241,245,249,.88)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;transition:background .25s,color .25s}
+.backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(circle at 16% 18%,rgba(56,189,248,.13),transparent 42%),radial-gradient(circle at 82% 22%,rgba(212,175,55,.16),transparent 44%),var(--bg)}
+#particles{position:absolute;inset:0;width:100%;height:100%}
+.navbar{position:sticky;top:0;z-index:50;background:var(--nav);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
+.nav{max-width:1240px;margin:auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none}
+.brand img{width:38px;height:38px;object-fit:cover;border-radius:10px;border:1px solid rgba(212,175,55,.55);box-shadow:0 0 14px rgba(212,175,55,.45)}
+.brand b{display:block;font-size:15px;letter-spacing:.07em;line-height:1.05}.brand small{font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.links{display:flex;gap:20px}.links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600}.links a:hover{color:var(--text)}
+.actions{display:flex;gap:10px;align-items:center}
+.live{color:var(--green);font-size:12px;border:1px solid rgba(52,211,153,.3);background:rgba(16,185,129,.08);padding:6px 11px;border-radius:999px}
+.live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);margin-right:6px}
+.theme{display:flex;gap:6px;align-items:center;background:var(--elev);color:var(--text);border:1px solid var(--strong);border-radius:999px;padding:5px 9px;cursor:pointer}
+.wrap{max-width:1240px;margin:auto;padding:52px 24px 64px}
+.hero{display:grid;grid-template-columns:1.25fr .85fr;gap:42px;align-items:center}
+.pill{display:inline-block;color:var(--muted);border:1px solid var(--border);background:var(--elev);border-radius:999px;padding:6px 14px;font-size:12px;margin-bottom:20px}
+h1{font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-.02em;max-width:680px}
+h1 .gold{color:var(--gold);text-shadow:0 0 26px rgba(212,175,55,.35)}
+.desc{color:var(--muted);font-size:18px;max-width:620px;margin:20px 0 26px}
+.desc b{color:var(--text)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{border:1px solid rgba(212,175,55,.5);color:var(--gold2);background:rgba(212,175,55,.07);padding:5px 13px;border-radius:999px;font-size:13px}
+html[data-theme=light] .chip{color:#8A6D1F}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:12px}
+.btn.gold{background:linear-gradient(135deg,#F6D488,#D4AF37);color:#171106;box-shadow:0 8px 28px rgba(212,175,55,.3)}
+.btn.ghost{color:var(--text);border:1px solid var(--strong);background:var(--elev)}
+/* Living shield logo — Lando signature */
+.shield-stage{position:relative;display:grid;place-items:center;min-height:430px}
+.shield-stage:before{content:"";position:absolute;width:min(430px,88vw);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(246,212,136,.34),rgba(212,175,55,.13) 42%,transparent 68%);filter:blur(8px);animation:pulse 4.5s ease-in-out infinite}
+.ring{position:absolute;width:min(400px,84vw);aspect-ratio:1;border-radius:50%;border:1px dashed rgba(212,175,55,.55);animation:spin 65s linear infinite}
+.ring.r2{width:min(330px,70vw);border-color:rgba(56,189,248,.35);animation-duration:46s;animation-direction:reverse}
+.ring i{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--gold2);box-shadow:0 0 16px 5px rgba(246,212,136,.8)}
+.ring.r2 i{background:var(--cyan);box-shadow:0 0 14px 4px rgba(56,189,248,.7)}
+#shieldParticles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.shield{position:relative;width:min(300px,68vw);aspect-ratio:3/4;object-fit:cover;border-radius:26px;border:1px solid rgba(212,175,55,.65);box-shadow:0 0 0 6px rgba(212,175,55,.06),0 0 55px rgba(212,175,55,.42),0 24px 60px rgba(0,0,0,.5);animation:floaty 6s ease-in-out infinite}
+html[data-theme=light] .shield{box-shadow:0 0 42px rgba(212,175,55,.5),0 20px 44px rgba(15,23,42,.22)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(.96);opacity:.75}50%{transform:scale(1.06);opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+/* Evidence strip */
+.strip{margin:48px 0 8px;overflow:hidden;white-space:nowrap;border-block:1px solid var(--border);background:var(--elev);padding:11px 0;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.13em}
+html[data-theme=light] .strip{color:#8A6D1F}
+.strip .track{display:inline-block;animation:marquee 30s linear infinite}
+@keyframes marquee{to{transform:translateX(-50%)}}
+section{margin-top:56px}h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.01em;margin-bottom:8px}
+.sub{color:var(--muted);max-width:760px;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--elev);border:1px solid var(--border);border-radius:18px;padding:22px;backdrop-filter:blur(8px)}
+.card h3{color:var(--gold2);font-size:17px;margin-bottom:7px}html[data-theme=light] .card h3{color:#8A6D1F}
+.card p{color:var(--muted);font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.stat{background:var(--elev);border:1px solid var(--border);border-radius:18px;padding:22px;text-align:center}
+.stat b{display:block;font-size:40px;color:var(--gold);line-height:1}.stat span{color:var(--muted);font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;counter-reset:s}
+.step{background:var(--elev);border:1px solid var(--border);border-radius:18px;padding:22px;color:var(--muted);font-size:15px}
+.step:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold);color:var(--gold2);font-weight:800;margin-bottom:12px}
+.step b{color:var(--text);display:block;margin-bottom:5px}
+table{width:100%;border-collapse:collapse;background:var(--elev);border:1px solid var(--border);border-radius:18px;overflow:hidden;font-size:14px}
+th,td{padding:13px 14px;text-align:left;border-top:1px solid var(--border);vertical-align:top}
+th{border-top:0;color:var(--gold2);font-size:12px;letter-spacing:.1em}html[data-theme=light] th{color:#8A6D1F}
+td{color:var(--muted)}td:first-child{color:var(--text);font-weight:700;white-space:nowrap}
+a{color:var(--cyan)}code{font-size:12.5px;color:var(--gold2);word-break:break-all}html[data-theme=light] code{color:#8A6D1F}
+.ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}
+.note{margin-top:18px;border-left:3px solid var(--gold);background:var(--elev);border-radius:0 14px 14px 0;padding:16px 18px;color:var(--muted)}
+.note b{color:var(--text)}
+video{width:100%;border-radius:20px;border:1px solid var(--border);background:#000;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.panels figure{background:var(--elev);border:1px solid var(--border);border-radius:18px;padding:12px}
+.panels img{width:100%;border-radius:12px;display:block}
+.panels figcaption{color:var(--muted);font-size:13px;padding:10px 4px 2px}
+footer{margin-top:64px;border-top:1px solid var(--border);padding-top:24px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+
+/* Live policy tester */
+.tester{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tester .card{padding:24px}
+.field{margin-bottom:16px}.field label{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--muted);margin-bottom:7px}
+.field input{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--strong);border-radius:12px;padding:13px 14px;font:600 16px/1.3 ui-monospace,Menlo,monospace;outline:none}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.22)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px}
+.preset{cursor:pointer;border:1px solid rgba(212,175,55,.5);color:var(--gold2);background:rgba(212,175,55,.07);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600}
+html[data-theme=light] .preset{color:#8A6D1F}
+.testbtn{width:100%;cursor:pointer;border:0;font-weight:800;font-size:16px;padding:15px 20px;border-radius:13px;background:linear-gradient(135deg,#F6D488,#D4AF37);color:#171106;box-shadow:0 8px 28px rgba(212,175,55,.3)}
+.testbtn:disabled{opacity:.55;cursor:wait}
+.verdict{font-size:30px;font-weight:800;line-height:1.15;margin-bottom:8px}
+.verdict.ok{color:var(--green)}.verdict.no{color:var(--red)}.verdict.idle{color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:7px 14px;margin-top:16px;font-size:14px}
+.kv span{color:var(--muted)}.kv b{text-align:right}
+.simnote{color:var(--muted);font-size:13px;margin-top:16px}
+@media(max-width:820px){.tester{grid-template-columns:1fr}}
+@media(max-width:820px){
+.links,.live{display:none}.wrap{padding:34px 18px 52px}
+.hero{grid-template-columns:1fr;gap:8px}
+.shield-stage{order:-1;min-height:330px}.shield{width:min(220px,58vw)}
+h1{font-size:40px}.desc{font-size:16.5px}
+td:first-child{white-space:normal}th,td{padding:11px 10px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div class="backdrop" aria-hidden="true"><canvas id="particles"></canvas></div>
+<header class="navbar"><div class="nav">
+<a class="brand" href="#top"><img src="logo.jpg" alt=""><span><b>GUARDRAILXLM</b><small>STELLAR POLICY</small></span></a>
+<nav class="links"><a href="#try">Try the policy</a><a href="#report">Test report</a><a href="#how">How it works</a><a href="#evidence">Evidence</a><a href="#demo">Demo</a></nav>
+<div class="actions"><span class="live"><i></i>Testnet live</span>
+<button class="theme" id="theme" aria-label="Toggle dark and light mode"><span>☀</span><span>☾</span></button></div>
+</div></header>
+
+<main class="wrap" id="top">
+<div class="hero">
+<div>
+<span class="pill">Soroban policy · Circle CCTP v2 · Stellar Testnet → Base Sepolia</span>
+<h1>The agent cannot <span class="gold">drain the vault.</span></h1>
+<p class="desc">An AI agent manages a USDC treasury on Stellar — but a <b>Soroban policy contract</b> enforces the human-set spending cap and recipient whitelist <b>on-chain</b>. A transfer that breaks the policy is rejected by the contract, not just hidden by the UI.</p>
+<div class="chips"><span class="chip">Cap 5 USDC / 24h</span><span class="chip">Whitelist only</span><span class="chip">One active transfer</span><span class="chip">5 verified cycles</span></div>
+<div class="cta"><a class="btn gold" href="#try">Try the policy live</a><a class="btn ghost" href="#report">See the test report</a><a class="btn ghost" href="#demo">Watch the demo</a></div>
+</div>
+<div class="shield-stage" aria-hidden="true">
+<div class="ring"><i></i></div><div class="ring r2"><i></i></div>
+<canvas id="shieldParticles"></canvas>
+<img class="shield" src="logo.jpg" alt="GuardRailXLM golden circuit shield logo">
+</div>
+</div>
+
+<div class="strip" aria-label="On-chain evidence"><div class="track">ON-CHAIN EVIDENCE · POLICY LIVE ON STELLAR TESTNET · 5 VERIFIED CYCLES · 3 USDC BURNED VIA CCTP · ATTESTATIONS COMPLETE · 3 USDC MINTED ON BASE SEPOLIA · OVER-CAP REJECTED · NON-WHITELIST REJECTED ·&nbsp;ON-CHAIN EVIDENCE · POLICY LIVE ON STELLAR TESTNET · 5 VERIFIED CYCLES · 3 USDC BURNED VIA CCTP · ATTESTATIONS COMPLETE · 3 USDC MINTED ON BASE SEPOLIA · OVER-CAP REJECTED · NON-WHITELIST REJECTED ·&nbsp;</div></div>
+
+
+<section id="try">
+<h2>Try the policy — live</h2>
+<p class="sub">Ask the real policy contract on Stellar Testnet whether a transfer would be allowed. This runs a read-only Soroban simulation of <code>authorize</code>: <b>no wallet connection, no signing, nothing is submitted</b> and no funds move. The verdict comes from the contract, not from this page.</p>
+<div class="tester">
+<div class="card">
+<div class="field"><label for="amt">AMOUNT · USDC</label><input id="amt" inputmode="decimal" value="1"></div>
+<div class="field"><label for="rcp">RECIPIENT · BASE SEPOLIA ADDRESS</label><input id="rcp" spellcheck="false" value="0xe24Cf1F15704D1193918C885e9dd90E0a100C49b"></div>
+<div class="presets">
+<button class="preset" data-amt="1" data-rcp="0xe24Cf1F15704D1193918C885e9dd90E0a100C49b">1 USDC · whitelisted</button>
+<button class="preset" data-amt="10" data-rcp="0xe24Cf1F15704D1193918C885e9dd90E0a100C49b">10 USDC · over cap</button>
+<button class="preset" data-amt="0.5" data-rcp="0x000000000000000000000000000000000000dEaD">0.5 USDC · stranger</button>
+</div>
+<button class="testbtn" id="testBtn">Test against the contract</button>
+<p class="simnote">Destination domain 6 (Base Sepolia), same as the five verified cycles. Simulation source is the agent account; a real transfer would still need the agent signature.</p>
+</div>
+<div class="card" aria-live="polite">
+<div class="verdict idle" id="verdict">Ready to test</div>
+<p id="verdictText" style="color:var(--muted)">Pick a preset or type your own amount and recipient, then run the simulation.</p>
+<div class="kv">
+<span>Cap per 24h</span><b id="kvCap">—</b>
+<span>Spent this period</span><b id="kvSpent">—</b>
+<span>Remaining</span><b id="kvRemain">—</b>
+<span>Recipient whitelisted</span><b id="kvWhite">—</b>
+</div>
+<p class="simnote" id="simMeta">Policy <code>CB3PHJEJ…NGV</code> · Soroban RPC simulation · testnet</p>
+</div>
+</div>
+</section>
+
+<section id="report">
+<h2>Test report</h2>
+<p class="sub">Not one demo run — five complete cycles, each verified on both chains: authorize → burn → Circle attestation → mint → settled. Cumulative 3 of the 5 USDC daily cap; the cap was never exceeded.</p>
+<div class="stats">
+<div class="stat"><b>5</b><span>verified end-to-end cycles</span></div>
+<div class="stat"><b>3</b><span>USDC minted on Base Sepolia</span></div>
+<div class="stat"><b>5</b><span>USDC cap per 24 hours</span></div>
+<div class="stat"><b>2</b><span>policy violations rejected</span></div>
+</div>
+<div style="height:18px"></div>
+<table>
+<tr><th>Cycle</th><th>Amount</th><th>Burn · Stellar</th><th>Mint · Base Sepolia</th><th>Recipient balance</th></tr>
+<tr><td>1</td><td>1 USDC</td><td><a href="https://stellar.expert/explorer/testnet/tx/62955dae841d73fddf3272eb0c121f9d200ab1bc7406ae34331a8d048b14aa95">62955dae…aa95</a></td><td><a href="https://sepolia.basescan.org/tx/0x60ec36883cda1e20fae152f3e1c1eaf42c2e66d486c70b308e80c962663c25b4">0x60ec3688…c25b4</a></td><td class="ok">1 USDC</td></tr>
+<tr><td>2</td><td>0.5 USDC</td><td><a href="https://stellar.expert/explorer/testnet/tx/1dd504aa22a69824f0a5a5f55692ee47364e3bb4a01039fe4b7141c89b0901a6">1dd504aa…01a6</a></td><td><a href="https://sepolia.basescan.org/tx/0x359d54d613fbd398d418308f3d620819d96fdd174eae7fa766c58648e6286aab">0x359d54d6…6aab</a></td><td class="ok">1.5 USDC</td></tr>
+<tr><td>3</td><td>0.5 USDC</td><td><a href="https://stellar.expert/explorer/testnet/tx/9472531396cd3ee07678ff229c83736a8e7861a64798dad6c25dcac3d1202261">94725313…2261</a></td><td><a href="https://sepolia.basescan.org/tx/0x0e6f8c90cc4921990ccf9c9b650eba9d772f5292b05c12acd7b2480fa6097edd">0x0e6f8c90…7edd</a></td><td class="ok">2 USDC</td></tr>
+<tr><td>4</td><td>0.5 USDC</td><td><a href="https://stellar.expert/explorer/testnet/tx/1e2bdea3718ea5209d30b532968981c77a332d1fdead67e4d9c589fb476910f5">1e2bdea3…10f5</a></td><td><a href="https://sepolia.basescan.org/tx/0xaa9b49b6cb01edff1860b9967011df46492eff00f1a8188948087e148ea9c1f1">0xaa9b49b6…9c1f1</a></td><td class="ok">2.5 USDC</td></tr>
+<tr><td>5</td><td>0.5 USDC</td><td><a href="https://stellar.expert/explorer/testnet/tx/f5ab685a6311ab8123a340b501f8d0bd512bce9e2b4b6d41bc7f488cf7c06cb1">f5ab685a…0cb1</a></td><td><a href="https://sepolia.basescan.org/tx/0x8cf91164c6cd1e264054430a1cb80970dbbf84d80556d059dfe155c0993cf32e">0x8cf91164…cf32e</a></td><td class="ok">3 USDC</td></tr>
+</table>
+<div class="note"><b>Policy says no:</b> authorize over the remaining cap → <span class="no">rejected, contract error #4</span>. Authorize to a non-whitelisted recipient → <span class="no">rejected, contract error #5</span>. Both re-checked against the live cumulative state before the extra cycles ran.</div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+<p class="sub">The guardrails live in the contract, where no prompt can talk its way past them.</p>
+<div class="steps">
+<div class="step"><b>Human sets the guardrails</b>Spending cap per period and whitelisted recipients, stored in the Soroban policy contract.</div>
+<div class="step"><b>Agent proposes a transfer</b>The worker asks the contract to authorize it. Over-cap or non-whitelisted requests revert on-chain.</div>
+<div class="step"><b>Approved USDC moves</b><code>deposit_for_burn</code> on Stellar, Circle Iris attestation, then <code>receiveMessage</code> mints on Base Sepolia.</div>
+<div class="step"><b>Settlement is recorded</b>PENDING → IN_TRANSIT → SETTLED, one active transfer at a time, read back from the contract.</div>
+</div>
+<div style="height:16px"></div>
+<div class="grid">
+<div class="card"><h3>Policy first</h3><p>The agent is a restricted signer. The contract checks cap, whitelist, and one active transfer before anything moves.</p></div>
+<div class="card"><h3>One proven route</h3><p>Stellar Testnet → Base Sepolia over Circle CCTP v2 (Stellar domain 27). One route end-to-end beats three half-finished bridges.</p></div>
+<div class="card"><h3>Built for AI agents</h3><p>Prompt injection cannot raise the cap. Even a manipulated agent stays inside the guardrails a human set.</p></div>
+</div>
+</section>
+
+<section id="evidence">
+<h2>On-chain evidence</h2>
+<p class="sub">Every claim above can be checked from these identifiers.</p>
+<table>
+<tr><td>Policy contract</td><td><code>CB3PHJEJDMAY2SJKQKAPFSL3OG6BO5VHOU6VNTJTSVMWLNWOFOPVNNGV</code></td></tr>
+<tr><td>Agent (testnet)</td><td><code>GAWEJETNXE3YUL654HGIZICMJRIHX5IAS6NQBM4MPLGOXHX7OZSKDSZN</code></td></tr>
+<tr><td>Base Sepolia recipient</td><td><code>0xe24Cf1F15704D1193918C885e9dd90E0a100C49b</code> · balance after 5 mints: <b>3 USDC</b></td></tr>
+<tr><td>Cycle 1 authorize</td><td><a href="https://stellar.expert/explorer/testnet/tx/6bfed58f37452f479b56759969308a62325e97ab037e57e725f05f725e52cf76">6bfed58f…cf76</a></td></tr>
+<tr><td>Cycle 1 settled</td><td><a href="https://stellar.expert/explorer/testnet/tx/3c9daf3862dc1d8d33804192c491e352d66cde73757a690e292e202234acdc32">3c9daf38…dc32</a> · <code>mark_settled</code></td></tr>
+</table>
+<div class="note"><b>Honest status:</b> the full route is done and verifiable — authorize, burn, attestation, mint, settlement — repeated for five verified cycles. Axelar, Squid, LayerZero, and the return route are roadmap, not claimed as built. Testnet only; no real funds.</div>
+</section>
+
+<section id="demo">
+<h2>Demo</h2>
+<p class="sub">68 seconds: policy, rejections, the CCTP route, and the five verified cycles.</p>
+<video controls preload="metadata" src="demo.mp4"></video>
+<div style="height:18px"></div>
+<div class="panels">
+<figure><img src="panels/panel-1-policy.gif" alt="Policy rejection panel" loading="lazy"><figcaption>Policy says no — over-cap and non-whitelist rejected on-chain.</figcaption></figure>
+<figure><img src="panels/panel-2-cctp.gif" alt="CCTP route panel" loading="lazy"><figcaption>One proven route — Stellar burn, attestation, Base Sepolia mint.</figcaption></figure>
+<figure><img src="panels/panel-3-evidence.gif" alt="On-chain evidence panel" loading="lazy"><figcaption>Evidence — contract, burn, and mint identifiers anyone can check.</figcaption></figure>
+</div>
+</section>
+
+<section>
+<h2>Why it matters</h2>
+<p class="sub" style="font-size:17px">AI agents will manage treasuries. The question is not whether the agent is smart — it is what happens when it is wrong, manipulated, or compromised. GuardRailXLM answers with a contract: the limits live on-chain.</p>
+</section>
+
+<footer>
+<span>GuardRailXLM · Stellar Hacks: Full Orbit · MIT · Built by Lando (anggiatlandoo)</span>
+<span>My other Stellar builds: <a href="https://aegisxlm.pages.dev">Aegis</a> · <a href="https://topayxlm.pages.dev">ToPayXLM</a></span>
+</footer>
+</main>
+<script>
+// Theme
+const root=document.documentElement;
+try{const t=localStorage.getItem('gr-theme');if(t)root.dataset.theme=t}catch(e){}
+document.getElementById('theme').onclick=()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';try{localStorage.setItem('gr-theme',root.dataset.theme)}catch(e){}};
+// Gold + metallic-blue particles: always drifting, spread on pointer/scroll, then relax.
+let energy=0,lastY=scrollY;
+addEventListener('pointermove',()=>energy=Math.min(1,energy+.12),{passive:true});
+addEventListener('scroll',()=>{energy=Math.min(1,energy+Math.abs(scrollY-lastY)/500);lastY=scrollY},{passive:true});
+function field(cv,count,emit){
+  const ctx=cv.getContext('2d');let W,H,ps=[];
+  function size(){const r=cv.getBoundingClientRect();W=cv.width=r.width;H=cv.height=r.height}
+  size();addEventListener('resize',size);
+  for(let i=0;i<count;i++)ps.push(spawn(true));
+  function spawn(any){
+    const a=Math.random()*Math.PI*2,d=any?Math.random()*Math.max(W,H)*.45:0;
+    return{x:W/2+Math.cos(a)*d*(emit?1:2.2),y:H/2+Math.sin(a)*d*(emit?1:1.4),
+      vx:(Math.random()-.5)*.25,vy:-.12-Math.random()*.35,r:.7+Math.random()*1.9,
+      gold:Math.random()<.78,tw:Math.random()*Math.PI*2};
+  }
+  (function tick(t){
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<ps.length;i++){const p=ps[i];
+      p.tw+=.03;p.x+=p.vx*(1+energy*2.4);p.y+=p.vy*(1+energy*1.6);
+      p.x+=Math.sin(t/1600+p.tw)*.14;
+      if(p.y<-6||p.x<-6||p.x>W+6)ps[i]=spawn(false);
+      const a=.35+.55*Math.abs(Math.sin(p.tw));
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);
+      ctx.fillStyle=p.gold?`rgba(246,212,136,${a})`:`rgba(125,211,252,${a*.8})`;
+      ctx.shadowColor=p.gold?'rgba(212,175,55,.9)':'rgba(56,189,248,.8)';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;
+    }
+    energy*=.965;requestAnimationFrame(tick);
+  })(0);
+}
+const mobile=innerWidth<820;
+field(document.getElementById('particles'),mobile?70:130,false);
+field(document.getElementById('shieldParticles'),mobile?55:90,true);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@17.5.0/dist/stellar-sdk.min.js"></script>
+<script>
+// Live policy tester — read-only Soroban simulation, no wallet, no signing.
+(function(){
+const POLICY='CB3PHJEJDMAY2SJKQKAPFSL3OG6BO5VHOU6VNTJTSVMWLNWOFOPVNNGV';
+const AGENT='GAWEJETNXE3YUL654HGIZICMJRIHX5IAS6NQBM4MPLGOXHX7OZSKDSZN';
+const $=id=>document.getElementById(id);
+const fmt=v=>(Number(v)/1e7).toLocaleString('en-US',{maximumFractionDigits:7})+' USDC';
+function bytes32(evm){
+  if(!/^0x[0-9a-fA-F]{40}$/.test(evm))throw new Error('Recipient must be a 0x address with 40 hex characters.');
+  const raw=[];for(let i=2;i<42;i+=2)raw.push(parseInt(evm.substr(i,2),16));
+  return new Uint8Array([...new Array(12).fill(0),...raw]);
+}
+async function sim(server,contract,fn,...args){
+  const acct=await server.getAccount(AGENT);
+  const tx=new StellarSdk.TransactionBuilder(acct,{fee:'1000000',networkPassphrase:StellarSdk.Networks.TESTNET})
+    .addOperation(contract.call(fn,...args)).setTimeout(120).build();
+  return server.simulateTransaction(tx);
+}
+const ERRORS={'3':['Invalid amount','The contract rejects amounts of zero or less (error #3).'],
+'4':['Rejected — over the cap','Spent this period plus this amount exceeds the 5 USDC / 24h cap. The contract reverts with error #4 (CapExceeded).'],
+'5':['Rejected — not whitelisted','This recipient is not on the whitelist. The contract reverts with error #5 (RecipientNotWhitelisted).'],
+'6':['Rejected — transfer already active','Another transfer is still pending; only one active transfer is allowed (error #6).']};
+async function run(){
+  const btn=$('testBtn'),v=$('verdict'),t=$('verdictText');
+  btn.disabled=true;btn.textContent='Simulating on testnet…';
+  v.className='verdict idle';v.textContent='Asking the contract…';t.textContent='';
+  try{
+    if(typeof StellarSdk==='undefined')throw new Error('Stellar SDK failed to load from the CDN. Check your connection and retry.');
+    const amtStr=$('amt').value.trim(),rcp=$('rcp').value.trim();
+    if(!/^\d+(\.\d{1,7})?$/.test(amtStr))throw new Error('Amount must be a number with up to 7 decimals.');
+    const amount=BigInt(Math.round(parseFloat(amtStr)*1e7));
+    const recip=bytes32(rcp);
+    const server=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const contract=new StellarSdk.Contract(POLICY);
+    const b32=StellarSdk.nativeToScVal(recip,{type:'bytes'});
+    const [capR,spentR,whiteR]=await Promise.all([sim(server,contract,'cap'),sim(server,contract,'spent_in_period'),sim(server,contract,'is_whitelisted',b32)]);
+    const cap=StellarSdk.scValToNative(capR.result.retval),spent=StellarSdk.scValToNative(spentR.result.retval);
+    $('kvCap').textContent=fmt(cap);$('kvSpent').textContent=fmt(spent);
+    $('kvRemain').textContent=fmt(cap-spent>0n?cap-spent:0n);
+    $('kvWhite').textContent=StellarSdk.scValToNative(whiteR.result.retval)?'Yes':'No';
+    const r=await sim(server,contract,'authorize',
+      StellarSdk.nativeToScVal(amount,{type:'i128'}),
+      StellarSdk.nativeToScVal(6,{type:'u32'}),b32);
+    if(StellarSdk.rpc.Api.isSimulationError(r)){
+      const m=/Error\(Contract, #(\d+)\)/.exec(r.error||'');
+      const e=m&&ERRORS[m[1]];
+      v.className='verdict no';v.textContent=e?e[0]:'Rejected by the contract';
+      t.textContent=e?e[1]:('Simulation error: '+r.error);
+    }else{
+      const id=StellarSdk.scValToNative(r.result.retval);
+      v.className='verdict ok';v.textContent='Approved by the policy';
+      t.textContent=fmt(amount)+' to this recipient passes the cap and whitelist. A real authorize would create transfer #'+id+'. Nothing was submitted — this was a simulation.';
+    }
+    $('simMeta').textContent='Simulated just now against policy CB3PHJEJ…NGV · Soroban RPC · testnet · nothing submitted';
+  }catch(e){
+    v.className='verdict no';v.textContent='Could not run the test';t.textContent=e.message;
+  }finally{btn.disabled=false;btn.textContent='Test against the contract';}
+}
+$('testBtn').onclick=run;
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{$('amt').value=b.dataset.amt;$('rcp').value=b.dataset.rcp;run();});
+})();
+</script>
+</body></html>

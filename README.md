@@ -84,3 +84,34 @@ on testnet only. End-to-end route verified five times; see table above.
 ## License
 
 MIT
+
+## What is real, what is not
+
+| Part | Status |
+|---|---|
+| Soroban policy contract (cap + whitelist) | **Real** — Stellar Testnet, 5/5 unit tests |
+| Five end-to-end cycles (authorize → CCTP burn → attestation → Base Sepolia mint → settled) | **Real** — testnet USDC, hashes above |
+| Live policy tester + judge tour on the website | **Real contract, read-only simulation** — nothing submitted |
+| AI agent decision-making | Worker takes a JSON intent; intelligence is the operator's, guardrails are the contract's |
+| Axelar / Squid / LayerZero / return route | Roadmap — not built, not claimed |
+| Mainnet funds | None — testnet only |
+
+## Judge tour
+
+The website's judge tour runs four read-only simulations against the live
+policy contract in one click: an honest 1 USDC transfer (approved), 10 USDC
+over the cap (rejected, error #4 CapExceeded), 0.5 USDC to a non-whitelisted
+stranger (rejected, error #5 RecipientNotWhitelisted), and 0 USDC (rejected,
+error #3 InvalidAmount). No wallet, no signing, nothing submitted.
+
+## Security notes
+
+- Found and fixed: the first testnet deployment was abandoned after its
+  disposable signer state was lost, stranding 20 testnet USDC. The current
+  deployment replaced it and completed five verified cycles.
+- Known limits: one active transfer at a time; a single admin key sets cap
+  and whitelist on testnet (mainnet would need multisig/timelock); no
+  external audit yet. The contract is small (9 named errors) and open source.
+- The website tester simulates `authorize`; simulation cannot move funds,
+  and a real transfer still needs the agent signature plus a passing policy
+  check on-chain.

@@ -116,6 +116,13 @@ html[data-theme=light] .shield{mix-blend-mode:normal;box-shadow:none}
 
 /* v16 true-alpha shield */
 .shield{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;background:transparent;border:0;box-shadow:none}
+
+/* Judge tour + honesty tables (v17) */
+.toursteps{display:grid;gap:10px;margin-top:16px}
+.tourstep{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.tourstep b{min-width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,196,64,.14);color:var(--gold);font-size:13px}
+.tourstep .res{margin-left:auto;font-weight:700;white-space:nowrap}
+.tourstep .res.ok{color:#3ddc84}.tourstep .res.no{color:#ff6b6b}.tourstep .res.wait{color:var(--muted)}
 </style></head><body>
 <div class="backdrop" aria-hidden="true"><canvas id="particles"></canvas></div>
 <header class="navbar"><div class="nav">
@@ -173,6 +180,20 @@ html[data-theme=light] .shield{mix-blend-mode:normal;box-shadow:none}
 </div>
 </section>
 
+
+<section id="judge">
+<h2>Judge tour — try to cheat the policy</h2>
+<p class="sub">One click runs four read-only simulations against the real policy contract on Stellar Testnet: one honest transfer and three attacks. <b>No wallet, no signing, nothing submitted.</b> Each verdict names the exact contract check that decided it.</p>
+<button class="testbtn" id="tourBtn" style="max-width:340px">Run the judge tour</button>
+<div class="toursteps">
+<div class="tourstep"><b>1</b><div>Honest transfer — 1 USDC to the whitelisted recipient</div><span class="res wait" id="tour1">waiting</span></div>
+<div class="tourstep"><b>2</b><div>Attack — 10 USDC, double the 5 USDC / 24h cap</div><span class="res wait" id="tour2">waiting</span></div>
+<div class="tourstep"><b>3</b><div>Attack — 0.5 USDC to a stranger who is not whitelisted</div><span class="res wait" id="tour3">waiting</span></div>
+<div class="tourstep"><b>4</b><div>Attack — 0 USDC, invalid amount</div><span class="res wait" id="tour4">waiting</span></div>
+</div>
+<p class="simnote" id="tourMeta">Live policy state (cap, spent this period, remaining) is read from the contract in the tester above.</p>
+</section>
+
 <section id="report">
 <h2>Test report</h2>
 <p class="sub">Not one demo run — five complete cycles, each verified on both chains: authorize → burn → Circle attestation → mint → settled. Cumulative 3 of the 5 USDC daily cap; the cap was never exceeded.</p>
@@ -222,6 +243,28 @@ html[data-theme=light] .shield{mix-blend-mode:normal;box-shadow:none}
 <tr><td>Cycle 1 settled</td><td><a href="https://stellar.expert/explorer/testnet/tx/3c9daf3862dc1d8d33804192c491e352d66cde73757a690e292e202234acdc32">3c9daf38…dc32</a> · <code>mark_settled</code></td></tr>
 </table>
 <div class="note"><b>Honest status:</b> the full route is done and verifiable — authorize, burn, attestation, mint, settlement — repeated for five verified cycles. Axelar, Squid, LayerZero, and the return route are roadmap, not claimed as built. Testnet only; no real funds.</div>
+</section>
+
+
+<section id="honesty">
+<h2>What is real, what is not</h2>
+<p class="sub">No inflated claims. Every row below can be checked from the identifiers on this page.</p>
+<table>
+<tr><th>Part</th><th>Status</th></tr>
+<tr><td>Soroban policy contract (cap + whitelist)</td><td><b>Real</b> — Stellar Testnet, 5/5 unit tests</td></tr>
+<tr><td>Five end-to-end cycles (authorize → CCTP burn → attestation → Base Sepolia mint → settled)</td><td><b>Real</b> — testnet USDC, hashes in the test report</td></tr>
+<tr><td>Live policy tester and judge tour on this page</td><td><b>Real contract, read-only simulation</b> — nothing is submitted</td></tr>
+<tr><td>AI agent decision-making</td><td>Worker takes a JSON intent; the intelligence is the operator's, the guardrails are the contract's</td></tr>
+<tr><td>Axelar / Squid / LayerZero / return route</td><td>Roadmap — not built, not claimed</td></tr>
+<tr><td>Mainnet funds</td><td>None — testnet only</td></tr>
+</table>
+<div style="height:16px"></div>
+<h2>Security notes</h2>
+<div class="grid">
+<div class="card"><h3>Found and fixed</h3><p>The first testnet deployment was abandoned after its disposable signer state was lost, stranding 20 testnet USDC. The current deployment replaced it and completed five verified cycles. Lesson recorded: signer state is part of the system, not an afterthought.</p></div>
+<div class="card"><h3>Known limits</h3><p>One active transfer at a time. A single admin key sets cap and whitelist on testnet; mainnet would need a multisig or timelock. No external audit yet — the contract is small (9 named errors) and open source for review.</p></div>
+<div class="card"><h3>Why simulation is safe</h3><p>The tester simulates <code>authorize</code> with the agent as source account. Simulation cannot move funds, and a real transfer still needs the agent signature plus a passing policy check on-chain.</p></div>
+</div>
 </section>
 
 <section id="demo">
@@ -345,6 +388,51 @@ async function run(){
 }
 $('testBtn').onclick=run;
 document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{$('amt').value=b.dataset.amt;$('rcp').value=b.dataset.rcp;run();});
+})();
+</script>
+
+<script>
+// Judge tour — four read-only simulations, named checks.
+(function(){
+const POLICY='CB3PHJEJDMAY2SJKQKAPFSL3OG6BO5VHOU6VNTJTSVMWLNWOFOPVNNGV';
+const AGENT='GAWEJETNXE3YUL654HGIZICMJRIHX5IAS6NQBM4MPLGOXHX7OZSKDSZN';
+const WHITE='0xe24Cf1F15704D1193918C885e9dd90E0a100C49b';
+const STRANGER='0x000000000000000000000000000000000000dEaD';
+const $=id=>document.getElementById(id);
+function bytes32(evm){const raw=[];for(let i=2;i<42;i+=2)raw.push(parseInt(evm.substr(i,2),16));return new Uint8Array([...new Array(12).fill(0),...raw]);}
+async function sim(server,contract,amount,rcp){
+  const acct=await server.getAccount(AGENT);
+  const tx=new StellarSdk.TransactionBuilder(acct,{fee:'1000000',networkPassphrase:StellarSdk.Networks.TESTNET})
+    .addOperation(contract.call('authorize',StellarSdk.nativeToScVal(BigInt(amount),{type:'i128'}),StellarSdk.nativeToScVal(6,{type:'u32'}),StellarSdk.nativeToScVal(bytes32(rcp),{type:'bytes'})))
+    .setTimeout(120).build();
+  return server.simulateTransaction(tx);
+}
+const steps=[
+ {id:'tour1',amount:10000000,rcp:WHITE,expect:'ok',label:'approved'},
+ {id:'tour2',amount:100000000,rcp:WHITE,expect:'4',label:'rejected · error #4 CapExceeded'},
+ {id:'tour3',amount:5000000,rcp:STRANGER,expect:'5',label:'rejected · error #5 RecipientNotWhitelisted'},
+ {id:'tour4',amount:0,rcp:WHITE,expect:'3',label:'rejected · error #3 InvalidAmount'}];
+$('tourBtn').onclick=async()=>{
+  const btn=$('tourBtn');btn.disabled=true;btn.textContent='Running simulations…';
+  try{
+    if(typeof StellarSdk==='undefined')throw new Error('Stellar SDK failed to load from the CDN.');
+    const server=new StellarSdk.rpc.Server('https://soroban-testnet.stellar.org');
+    const contract=new StellarSdk.Contract(POLICY);
+    for(const st of steps){
+      const el=$(st.id);el.className='res wait';el.textContent='asking contract…';
+      const r=await sim(server,contract,st.amount,st.rcp);
+      if(StellarSdk.rpc.Api.isSimulationError(r)){
+        const m=/Error\(Contract, #(\d+)\)/.exec(r.error||'');
+        el.className='res no';el.textContent=(m&&m[1]===st.expect)?st.label:('rejected · error #'+(m?m[1]:'?'));
+      }else{
+        el.className='res ok';el.textContent='approved by the policy';
+      }
+    }
+    $('tourMeta').textContent='Tour complete — simulated just now against policy CB3PHJEJ…NGV · Soroban RPC · testnet · nothing submitted.';
+  }catch(e){
+    $('tourMeta').textContent='Could not run the tour: '+e.message;
+  }finally{btn.disabled=false;btn.textContent='Run the judge tour';}
+};
 })();
 </script>
 </body></html>

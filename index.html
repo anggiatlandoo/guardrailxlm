@@ -104,6 +104,18 @@ h1{font-size:40px}.desc{font-size:16.5px}
 td:first-child{white-space:normal}th,td{padding:11px 10px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* v15: dissolve the black logo rectangle into the page like Aegis */
+.shield{
+  border:0;border-radius:0;box-shadow:none;background:transparent;
+  mix-blend-mode:screen;
+  -webkit-mask-image:radial-gradient(ellipse 74% 72% at 50% 50%,#000 54%,rgba(0,0,0,.84) 68%,transparent 90%);
+  mask-image:radial-gradient(ellipse 74% 72% at 50% 50%,#000 54%,rgba(0,0,0,.84) 68%,transparent 90%);
+}
+html[data-theme=light] .shield{mix-blend-mode:normal;box-shadow:none}
+
+/* v16 true-alpha shield */
+.shield{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none;background:transparent;border:0;box-shadow:none}
 </style></head><body>
 <div class="backdrop" aria-hidden="true"><canvas id="particles"></canvas></div>
 <header class="navbar"><div class="nav">
@@ -125,7 +137,7 @@ td:first-child{white-space:normal}th,td{padding:11px 10px;font-size:13px}
 <div class="shield-stage" aria-hidden="true">
 <div class="ring"><i></i></div><div class="ring r2"><i></i></div>
 <canvas id="shieldParticles"></canvas>
-<img class="shield" src="logo.jpg" alt="GuardRailXLM golden circuit shield logo">
+<img class="shield" src="logo-alpha.png" alt="GuardRailXLM golden circuit shield logo">
 </div>
 </div>
 

@@ -10,7 +10,7 @@ rejected by the contract, not just by the UI.
 
 ## Status
 
-Work in progress for Stellar Hacks: Full Orbit (deadline 30 Dec 2026 03:00 WIB).
+Built for Stellar Hacks: Full Orbit (submissions close 29 Dec 2026 20:00 UTC).
 One route only. Axelar / Squid / LayerZero and the return route are roadmap,
 not claimed as done.
 
